@@ -57,6 +57,22 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
   const [availableTenures, setAvailableTenures] = useState<Tenure[]>([])
   const [uploadProgress, setUploadProgress] = useState<{ [key: string]: boolean }>({})
 
+  const isFormComplete = 
+    formData.first_name.trim() !== '' &&
+    formData.last_name.trim() !== '' &&
+    formData.father_name.trim() !== '' &&
+    formData.college_name.trim() !== '' &&
+    formData.address.trim() !== '' &&
+    formData.email.trim() !== '' &&
+    formData.phone.trim() !== '' &&
+    formData.role_id !== '' &&
+    formData.tenure_id !== '' &&
+    formData.aadhar_front !== null &&
+    formData.aadhar_back !== null &&
+    formData.photo !== null &&
+    formData.college_id !== null &&
+    formData.marksheet_12th !== null;
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target
     setFormData(prev => {
@@ -114,34 +130,19 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
     setError('')
 
     try {
-      // Mandatory field validation
-      const requiredText = [
-        'first_name', 'last_name', 'father_name', 'college_name', 'address', 'email', 'phone'
-      ] as const
-      for (const key of requiredText) {
-        // @ts-ignore
-        if (!formData[key] || String(formData[key]).trim() === '') {
-          throw new Error('Please fill in all required fields before submitting.')
-        }
+      // Check for duplicate users by email
+      const { data: existingUser } = await supabase
+        .from('users')
+        .select('id')
+        .eq('email', formData.email)
+        .maybeSingle()
+
+      if (existingUser) {
+        throw new Error('An application with this email address already exists.')
       }
 
-      if (!formData.role_id || !formData.tenure_id) {
-        throw new Error('Please select both Position and Duration.')
-      }
-
-      // Basic format checks
-      const emailOk = /.+@.+\..+/.test(formData.email)
-      if (!emailOk) throw new Error('Please enter a valid email address.')
-      const phoneOk = /[0-9]{7,}/.test(formData.phone.replace(/\D/g, ''))
-      if (!phoneOk) throw new Error('Please enter a valid phone number.')
-
-      // File checks (all required)
-      if (!formData.aadhar_front || !formData.aadhar_back || !formData.photo || !formData.college_id || !formData.marksheet_12th) {
-        throw new Error('Please upload all required documents.')
-      }
-
-      // Generate temporary user ID for file uploads
-      const tempUserId = `temp_${Date.now()}`
+      // Generate unique temporary user ID for file uploads
+      const tempUserId = `temp_${crypto.randomUUID()}`
 
       // Upload files to Supabase Storage
       const fileUploads = [
@@ -233,12 +234,7 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
         userId: newUser.id
       })
 
-      // Trigger Google Drive Sync (Background)
-      fetch('/api/sync-to-drive', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: newUser.id })
-      }).catch(err => console.error('Drive sync failed:', err))
+
 
       setSuccess(true)
       setTimeout(() => {
@@ -527,8 +523,8 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
           {/* Submit Button */}
           <button
             type="submit"
-            disabled={loading || success}
-            className={`${loading ? 'btn-loading-shimmer' : 'btn-primary disabled:opacity-50'} w-full text-lg py-4 flex items-center justify-center space-x-3 disabled:cursor-not-allowed`}
+            disabled={!isFormComplete || loading || success}
+            className={`${(!isFormComplete || loading) ? 'btn-loading-shimmer opacity-50 cursor-not-allowed' : 'btn-primary'} w-full text-lg py-4 flex items-center justify-center space-x-3`}
             aria-live="polite"
             aria-busy={loading}
           >

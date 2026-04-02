@@ -73,7 +73,21 @@ export default function UserManagement() {
     try {
       const user = users.find(u => u.id === userId)
       if (!user || !user.role || !user.tenure) {
-        alert('User data incomplete')
+        alert('User data incomplete (missing role or tenure)')
+        return
+      }
+
+      // Strict validation for all documents
+      const requiredDocs = [
+        'aadhar_front_url',
+        'aadhar_back_url',
+        'photo_url',
+        'college_id_url',
+        'marksheet_12th_url'
+      ]
+      const missingDocs = requiredDocs.filter(doc => !user[doc as keyof User])
+      if (missingDocs.length > 0) {
+        alert(`Cannot generate offer. User is missing required documents: ${missingDocs.join(', ').replace(/_url/g, '').replace(/_/g, ' ')}`)
         return
       }
 

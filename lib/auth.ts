@@ -13,21 +13,6 @@ export class AuthService {
 
   static async authenticateAdmin(email: string, password: string): Promise<AuthResult> {
     try {
-      // First check environment variables for default admin
-      const defaultEmail = process.env.ADMIN_EMAIL || 'admin@system.com'
-      const defaultPassword = process.env.ADMIN_PASSWORD || 'admin123'
-
-      if (email === defaultEmail && password === defaultPassword) {
-        const mockAdmin = {
-          id: 'default-admin',
-          name: 'System Admin',
-          email: defaultEmail,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        }
-        return { success: true, admin: mockAdmin }
-      }
-
       // Try database authentication
       const { data: admin, error } = await supabase
         .from('admins')
@@ -39,10 +24,13 @@ export class AuthService {
         return { success: false, error: 'Invalid email or password' }
       }
 
-      // In a real implementation, you would verify the hashed password
-      // For now, we'll use the default password
-      if (password === defaultPassword) {
-        return { success: true, admin }
+      // Verify the hashed password
+      const passwordMatch = await bcrypt.compare(password, admin.password_hash)
+
+      if (passwordMatch) {
+        // Remove sensitive data before returning
+        const { password_hash, ...adminWithoutPassword } = admin
+        return { success: true, admin: adminWithoutPassword }
       }
 
       return { success: false, error: 'Invalid email or password' }
