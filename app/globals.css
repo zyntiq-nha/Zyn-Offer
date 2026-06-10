@@ -89,6 +89,10 @@ canvas {
     @apply bg-slate-800/60 text-slate-200 font-medium py-2 px-4 rounded-lg border border-[#93cfe2]/20 transition-all duration-300 hover:bg-slate-700/60 hover:border-[#93cfe2]/40;
   }
 
+  .btn-disabled {
+    @apply bg-slate-700/60 text-slate-400 font-semibold py-3 px-6 rounded-xl border border-slate-600/50 cursor-not-allowed shadow-none;
+  }
+
   .input-field {
     @apply bg-slate-900/60 border-2 border-[#93cfe2]/20 rounded-xl text-slate-50 px-4 py-3 transition-all duration-300 focus:border-[#93cfe2] focus:ring-4 focus:ring-[#93cfe2]/10 focus:outline-none;
   }

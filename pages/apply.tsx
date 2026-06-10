@@ -10,6 +10,7 @@ export default function ApplyPage() {
   const [roles, setRoles] = useState<Role[]>([])
   const [tenures, setTenures] = useState<Tenure[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
     fetchData()
@@ -22,21 +23,17 @@ export default function ApplyPage() {
         supabase.from('tenures').select('*').order('months')
       ])
 
-      if (rolesResponse.data) setRoles(rolesResponse.data)
-      if (tenuresResponse.data) setTenures(tenuresResponse.data)
+      if (rolesResponse.error) throw rolesResponse.error
+      if (tenuresResponse.error) throw tenuresResponse.error
+      if (!rolesResponse.data?.length || !tenuresResponse.data?.length) {
+        throw new Error('No active positions or durations are configured.')
+      }
+
+      setRoles(rolesResponse.data)
+      setTenures(tenuresResponse.data)
     } catch (error) {
       console.error('Error fetching data:', error)
-      // Set default data if Supabase fails
-      setRoles([
-        { id: '1', name: 'Sales & Marketing', code: 'SM', created_at: new Date().toISOString() },
-        { id: '2', name: 'Talent Acquisition', code: 'TA', created_at: new Date().toISOString() },
-        { id: '3', name: 'Talent Acquisition Sales & Marketing Combined', code: 'TASM', created_at: new Date().toISOString() }
-      ])
-      setTenures([
-        { id: '1', label: '1 Month', months: 1, created_at: new Date().toISOString() },
-        { id: '2', label: '2 Months', months: 2, created_at: new Date().toISOString() },
-        { id: '3', label: '4 Months', months: 4, created_at: new Date().toISOString() }
-      ])
+      setLoadError('Applications are temporarily unavailable. Please refresh the page and try again.')
     } finally {
       setLoading(false)
     }
@@ -86,6 +83,10 @@ export default function ApplyPage() {
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="w-8 h-8 border-4 border-[#93cfe2] border-t-transparent rounded-full animate-spin"></div>
+            </div>
+          ) : loadError ? (
+            <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-6 text-center text-red-300">
+              {loadError}
             </div>
           ) : (
             <div className="bg-slate-800/60 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-6 md:p-8">

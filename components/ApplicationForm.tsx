@@ -6,6 +6,7 @@ import { getAvailableTenuresForRole } from '@/lib/role-tenure-mapping'
 import { ServerFileUpload } from '@/lib/server-file-upload'
 import { X, Send, CheckCircle, AlertCircle, Download, Loader2, Mail } from 'lucide-react'
 import { generateOfferLetter } from '@/lib/docx-generator'
+import { validateApplicationForm } from '@/lib/validation'
 
 interface ApplicationFormProps {
   roles: Role[]
@@ -204,8 +205,42 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true)
     setError('')
+
+    if (loading || success) return
+
+    if (!isFormComplete) {
+      setError('Please complete every required field and upload all required documents.')
+      return
+    }
+
+    const validation = validateApplicationForm({
+      first_name: formData.first_name.trim(),
+      last_name: formData.last_name.trim(),
+      father_name: formData.father_name.trim(),
+      college_name: formData.college_name.trim(),
+      address: formData.address.trim(),
+      email: formData.email.trim().toLowerCase(),
+      phone: formData.phone.trim(),
+      role_id: formData.role_id,
+      tenure_id: formData.tenure_id,
+    })
+
+    if (!validation.success) {
+      setError(validation.errors[0]?.message || 'Please check the application details.')
+      return
+    }
+
+    const selectedRole = roles.find(r => r.id === formData.role_id)
+    const selectedTenure = tenures.find(t => t.id === formData.tenure_id)
+    const allowedTenures = selectedRole ? getAvailableTenuresForRole(selectedRole.code) : []
+
+    if (!selectedRole || !selectedTenure || !allowedTenures.includes(selectedTenure.months)) {
+      setError('Please select a valid position and duration combination.')
+      return
+    }
+
+    setLoading(true)
 
     try {
       // Use the stable session ID — retries will overwrite the same files
@@ -256,13 +291,13 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
 
       // Prepare data for database
       const submitData = {
-        first_name: formData.first_name,
-        last_name: formData.last_name,
-        father_name: formData.father_name,
-        college_name: formData.college_name,
-        address: formData.address,
-        email: formData.email,
-        phone: formData.phone,
+        first_name: formData.first_name.trim(),
+        last_name: formData.last_name.trim(),
+        father_name: formData.father_name.trim(),
+        college_name: formData.college_name.trim(),
+        address: formData.address.trim(),
+        email: formData.email.trim().toLowerCase(),
+        phone: formData.phone.trim(),
         role_id: formData.role_id,
         tenure_id: formData.tenure_id,
         status: 'pending',
@@ -273,7 +308,7 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
       const { data: existingUsers, error: checkError } = await supabase
         .from('users')
         .select('*')
-        .eq('email', formData.email)
+        .eq('email', formData.email.trim().toLowerCase())
 
       if (checkError) {
         throw new Error(checkError.message || 'Failed to verify existing application status.')
@@ -304,12 +339,6 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
       }
 
       // Generate Offer Letter immediately using selected Role & Tenure
-      const selectedRole = roles.find(r => r.id === formData.role_id)
-      const selectedTenure = tenures.find(t => t.id === formData.tenure_id)
-      if (!selectedRole || !selectedTenure) {
-        throw new Error('Unable to generate offer letter: role or tenure not found')
-      }
-
       await generateOfferLetter({
         candidateName: `${formData.first_name} ${formData.last_name}`.trim(),
         roleCode: selectedRole.code,
@@ -721,7 +750,7 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
               <button
                 type="submit"
                 disabled={!isFormComplete || loading || success}
-                className={`${(!isFormComplete || loading) ? 'btn-loading-shimmer opacity-50 cursor-not-allowed' : 'btn-primary'} w-full text-lg py-4 flex items-center justify-center space-x-3`}
+                className={`${loading ? 'btn-loading-shimmer cursor-wait' : (!isFormComplete || success) ? 'btn-disabled' : 'btn-primary'} w-full text-lg py-4 flex items-center justify-center space-x-3`}
                 aria-live="polite"
                 aria-busy={loading}
               >
