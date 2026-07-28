@@ -106,6 +106,6 @@ export async function generateOfferLetter(data: OfferLetterData): Promise<void> 
 
 // Template validation
 export function validateTemplate(templateCode: string): boolean {
-  const validTemplates = ['SM_2M', 'SM_4M', 'TA_1M', 'TA_2M', 'TA_4M', 'TASM_2M', 'TASM_4M']
+  const validTemplates = ['SM_2M', 'SM_4M', 'TA_1M', 'TA_2M', 'TA_4M', 'TA_6M', 'TASM_2M', 'TASM_4M']
   return validTemplates.includes(templateCode)
 }

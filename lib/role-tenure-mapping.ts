@@ -20,11 +20,12 @@ export const ROLE_TENURE_MAPPING: RoleTenureMapping = {
   },
   'TA': {
     name: 'Talent Acquisition',
-    availableTenures: [1, 2, 4], // 1M, 2M, 4M
+    availableTenures: [1, 2, 4, 6], // 1M, 2M, 4M, 6M
     templates: {
       1: 'TA_1M',
       2: 'TA_2M',
-      4: 'TA_4M'
+      4: 'TA_4M',
+      6: 'TA_6M'
     }
   },
   'TASM': {

@@ -61,6 +61,7 @@ export const TEMPLATE_FILES = {
   'TA_1M': 'TA_1M.docx',
   'TA_2M': 'TA_2m.docx', // Note: your file has lowercase 'm'
   'TA_4M': 'TA_4M.docx',
+  'TA_6M': 'TA_6M.docx',
   'TASM_2M': 'TASM_2M.docx',
   'TASM_4M': 'TASM_4M.docx'
 }

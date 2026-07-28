@@ -84,14 +84,15 @@ INSERT INTO admins (name, email, password_hash) VALUES
 -- Default roles with available tenures
 INSERT INTO roles (name, code, description) VALUES 
 ('Sales & Marketing', 'SM', 'Sales and marketing operations - Available tenures: 2M, 4M'),
-('Talent Acquisition', 'TA', 'Recruitment and talent sourcing - Available tenures: 1M, 2M, 4M'),
+('Talent Acquisition', 'TA', 'Recruitment and talent sourcing - Available tenures: 1M, 2M, 4M, 6M'),
 ('Talent Acquisition Sales & Marketing Combined', 'TASM', 'Combined TA and SM role - Available tenures: 2M, 4M');
 
 -- Default tenures
 INSERT INTO tenures (label, months) VALUES 
 ('1 Month', 1),
 ('2 Months', 2),
-('4 Months', 4);
+('4 Months', 4),
+('6 Months', 6);
 
 -- Create indexes for better performance
 CREATE INDEX idx_users_email ON users(email);

@@ -86,7 +86,8 @@ export default function LandingPage() {
       setTenures([
         { id: '1', label: '1 Month', months: 1, created_at: new Date().toISOString() },
         { id: '2', label: '2 Months', months: 2, created_at: new Date().toISOString() },
-        { id: '3', label: '4 Months', months: 4, created_at: new Date().toISOString() }
+        { id: '3', label: '4 Months', months: 4, created_at: new Date().toISOString() },
+        { id: '4', label: '6 Months', months: 6, created_at: new Date().toISOString() }
       ])
     } finally {
       setLoading(false)
