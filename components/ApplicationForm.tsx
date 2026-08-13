@@ -5,7 +5,7 @@ import { supabase, Role, Tenure } from '@/lib/supabase'
 import { getAvailableTenuresForRole } from '@/lib/role-tenure-mapping'
 import { ServerFileUpload } from '@/lib/server-file-upload'
 import { X, Send, CheckCircle, AlertCircle, Download, Loader2, Mail } from 'lucide-react'
-import { generateOfferLetter } from '@/lib/docx-generator'
+import { generateOfferLetter, formatDate } from '@/lib/docx-generator'
 import { validateApplicationForm } from '@/lib/validation'
 
 interface ApplicationFormProps {
@@ -125,6 +125,7 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
         tenureMonths: selectedTenure.months,
         roleName: selectedRole.name,
         tenureLabel: selectedTenure.label,
+        generatedDate: formatDate(existingUser.created_at),
         userId: existingUser.id
       })
 
@@ -346,6 +347,7 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
         tenureMonths: selectedTenure.months,
         roleName: selectedRole.name,
         tenureLabel: selectedTenure.label,
+        generatedDate: formatDate(newUser.created_at),
         userId: newUser.id
       })
 

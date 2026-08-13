@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import { supabase, User } from '@/lib/supabase'
-import { generateOfferLetter, OfferLetterData } from '@/lib/docx-generator'
+import { generateOfferLetter, OfferLetterData, formatDate } from '@/lib/docx-generator'
 import {
   Eye,
   FileDown,
@@ -97,6 +97,7 @@ export default function UserManagement() {
         tenureMonths: user.tenure.months,
         roleName: user.role.name,
         tenureLabel: user.tenure.label,
+        generatedDate: formatDate(user.created_at),
         userId: user.id
       }
 

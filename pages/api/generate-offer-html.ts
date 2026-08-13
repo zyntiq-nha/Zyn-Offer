@@ -80,11 +80,23 @@ export default async function handler(
         const bgBase64 = getImageBase64('templates/temp/background.png')
         const sealBase64 = getImageBase64('templates/temp/seal&sign.png')
 
-        const currentDate = date || new Date().toLocaleDateString('en-IN', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric'
-        })
+        const formatDate = (dateInput?: string | Date | null): string => {
+            if (!dateInput) return ''
+            if (typeof dateInput === 'string') {
+                const isoMatch = dateInput.match(/^(\d{4})[-/](\d{2})[-/](\d{2})/)
+                if (isoMatch) {
+                    const [, y, m, d] = isoMatch
+                    return `${d}/${m}/${y}`
+                }
+            }
+            const d = new Date(dateInput)
+            if (!isNaN(d.getTime())) {
+                return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+            }
+            return ''
+        }
+
+        const currentDate = date || formatDate(user?.created_at) || formatDate(new Date())
 
         // Replace placeholders
         htmlContent = htmlContent
