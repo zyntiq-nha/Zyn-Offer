@@ -127,7 +127,7 @@ export default async function handler(
             .upload(uniqueFileName, buffer, {
                 contentType: finalContentType,
                 cacheControl: '3600',
-                upsert: false
+                upsert: true
             })
 
         if (error) {
