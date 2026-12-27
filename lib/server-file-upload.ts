@@ -119,8 +119,8 @@ export class ServerFileUpload {
     }
 
     static validateFile(file: File): { valid: boolean; error?: string } {
-        // Reduced from 10MB to 5MB to encourage compression
-        const MAX_SIZE = 5 * 1024 * 1024 // 5MB
+        const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|heic|heif|webp)$/i.test(file.name)
+        const MAX_SIZE = isImage ? 15 * 1024 * 1024 : 5 * 1024 * 1024 // 15MB for images (auto-compressed), 5MB for PDFs
         const ALLOWED_TYPES = [
             'image/jpeg',
             'image/jpg',
@@ -132,7 +132,12 @@ export class ServerFileUpload {
         ]
 
         if (file.size > MAX_SIZE) {
-            return { valid: false, error: 'File size must be less than 5MB (images will be auto-compressed)' }
+            return {
+                valid: false,
+                error: isImage
+                    ? 'Image size must be less than 15MB'
+                    : 'PDF size must be less than 5MB'
+            }
         }
 
         if (!ALLOWED_TYPES.includes(file.type) && !file.name.match(/\.(jpg|jpeg|png|heic|heif|webp|pdf)$/i)) {

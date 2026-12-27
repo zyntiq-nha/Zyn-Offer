@@ -57,6 +57,7 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
   const [error, setError] = useState('')
   const [availableTenures, setAvailableTenures] = useState<Tenure[]>([])
   const [uploadProgress, setUploadProgress] = useState<{ [key: string]: boolean }>({})
+  const [fileErrors, setFileErrors] = useState<{ [key: string]: string }>({})
 
   // Email verification states
   const [showEmailCheckModal, setShowEmailCheckModal] = useState(true)
@@ -192,7 +193,17 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
       // Validate file
       const validation = ServerFileUpload.validateFile(file)
       if (!validation.valid) {
-        setError(validation.error || 'Invalid file')
+        const message = validation.error || 'Invalid file'
+        e.target.value = ''
+        setFormData(prev => ({
+          ...prev,
+          [name]: null
+        }))
+        setFileErrors(prev => ({
+          ...prev,
+          [name]: message
+        }))
+        setError(message)
         return
       }
 
@@ -200,7 +211,22 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
         ...prev,
         [name]: file
       }))
+      setFileErrors(prev => {
+        const next = { ...prev }
+        delete next[name]
+        return next
+      })
       setError('') // Clear any previous errors
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        [name]: null
+      }))
+      setFileErrors(prev => {
+        const next = { ...prev }
+        delete next[name]
+        return next
+      })
     }
   }
 
@@ -685,6 +711,9 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
                       className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-lg text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#93cfe2] file:text-slate-900 hover:file:bg-[#7ec5db] transition-colors"
                     />
                     <p className="text-xs text-slate-400 mt-1">Upload a clear image (JPG/PNG)</p>
+                    {fileErrors.aadhar_front && (
+                      <p className="text-xs text-red-400 mt-1">{fileErrors.aadhar_front}</p>
+                    )}
                   </div>
 
                   <div>
@@ -700,6 +729,9 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
                       className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-lg text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#93cfe2] file:text-slate-900 hover:file:bg-[#7ec5db] transition-colors"
                     />
                     <p className="text-xs text-slate-400 mt-1">Upload a clear image (JPG/PNG)</p>
+                    {fileErrors.aadhar_back && (
+                      <p className="text-xs text-red-400 mt-1">{fileErrors.aadhar_back}</p>
+                    )}
                   </div>
 
                   <div>
@@ -715,6 +747,9 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
                       className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-lg text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#93cfe2] file:text-slate-900 hover:file:bg-[#7ec5db] transition-colors"
                     />
                     <p className="text-xs text-slate-400 mt-1">Passport size photo (JPG/PNG)</p>
+                    {fileErrors.photo && (
+                      <p className="text-xs text-red-400 mt-1">{fileErrors.photo}</p>
+                    )}
                   </div>
 
                   <div>
@@ -730,6 +765,9 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
                       className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-lg text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#93cfe2] file:text-slate-900 hover:file:bg-[#7ec5db] transition-colors"
                     />
                     <p className="text-xs text-slate-400 mt-1">Student ID card image (JPG/PNG)</p>
+                    {fileErrors.college_id && (
+                      <p className="text-xs text-red-400 mt-1">{fileErrors.college_id}</p>
+                    )}
                   </div>
 
                   <div>
@@ -745,9 +783,18 @@ export default function ApplicationForm({ roles, tenures, onClose, inline }: App
                       className="w-full px-3 py-2 bg-slate-800/50 border border-slate-600 rounded-lg text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#93cfe2] file:text-slate-900 hover:file:bg-[#7ec5db] transition-colors"
                     />
                     <p className="text-xs text-slate-400 mt-1">Class 12 certificate image (JPG/PNG)</p>
+                    {fileErrors.marksheet_12th && (
+                      <p className="text-xs text-red-400 mt-1">{fileErrors.marksheet_12th}</p>
+                    )}
                   </div>
                 </div>
               </div>
+
+              {!isFormComplete && (
+                <p className="text-xs text-slate-400 text-center">
+                  Complete all required fields and upload all 5 valid documents to enable submission.
+                </p>
+              )}
 
               {/* Submit Button */}
               <button
